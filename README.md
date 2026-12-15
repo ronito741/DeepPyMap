@@ -1,159 +1,119 @@
-bash -c '
-set -e
-SRC_SCRIPT="/home/klk/nmapScan2.py"
-REPO_DIR="/home/klk/DeepPyMap"
-GITHUB_USER="ronito741"
-REPO_NAME="DeepPyMap"
-TAG_VER="v9.8.0"
+🛡️ DeepPyMap — Easy-to-Use Network Scanner & Security Checker
 
-if [ ! -f "$SRC_SCRIPT" ]; then
-    echo "[!] Error: $SRC_SCRIPT not found!"
-    exit 1
-fi
+DeepPyMap is a visual network security tool that helps you see every device connected to your Wi-Fi or local network, check what services they are running, and spot common security weak spots—all with a few clicks, no command-line expertise required.
 
-echo "[1/4] Building /home/klk/DeepPyMap repository files..."
-rm -rf "$REPO_DIR"
-mkdir -p "$REPO_DIR/.github/workflows"
-cp "$SRC_SCRIPT" "$REPO_DIR/nmapScan2.py"
+🌟 What Can DeepPyMap Do for You?
 
-cat << "EOF" > "$REPO_DIR/requirements.txt"
-# DeepPyMap uses Python 3.10+ standard library + tkinter (zero pip dependencies required)
-# Optional: uncomment below if adding Scapy packet capture modules later
-# scapy>=2.5.0
-EOF
+🔥 One-Click Full Network Check (Deep Scan All): Don't know where to start? Click one red button and DeepPyMap will automatically find every device on your network and check them all for open doors and security issues.
 
-cat << "EOF" > "$REPO_DIR/.gitignore"
-__pycache__/
-*.py[cod]
-*.bak*
-*.pcap
-*.html
-*.json
-*.csv
-build/
-dist/
-*.spec
-.venv/
-venv/
-.DS_Store
-EOF
+📡 Find Hidden Devices (LAN Discovery): Discovers computers, phones, smart TVs, security cameras, and smart-home gadgets—even if they try to hide from basic ping scans or randomize their MAC addresses.
 
-cat << "EOF" > "$REPO_DIR/LICENSE"
-MIT License
+🔌 Check Router Port Forwarding (UPnP Port Map): Quickly checks if your home or office router has any open external ports exposing your internal devices to the internet.
 
-Copyright (c) 2026 Ronni Urena (ronito741)
+🛡️ Plain-English Security Warnings: Instead of confusing raw data, DeepPyMap checks for easy-to-understand risks—like unprotected remote desktops (VNC/RDP), outdated file sharing (SMBv1), anonymous FTP logins, or missing website security headers—and tells you how to fix them.
 
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
+🗺️ Visual Network Map & History: Draws a map of your network, lets you give devices custom nicknames (like "Living Room TV" or "Mom's iPhone"), and remembers devices even after they go offline.
 
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
+📄 Printable Reports: Save a clean, easy-to-read HTML report of your scan results with one click.
 
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
-EOF
+📦 How to Download & Run (Choose the Easiest Option)
 
-cat << "EOF" > "$REPO_DIR/install.sh"
-#!/usr/bin/env bash
-set -e
-echo "[*] Installing DeepPyMap system dependencies (nmap & python3-tk)..."
-if command -v apt-get >/dev/null 2>&1; then
-    sudo apt-get update && sudo apt-get install -y nmap python3-tk
-elif command -v dnf >/dev/null 2>&1; then
-    sudo dnf install -y nmap python3-tkinter
-elif command -v pacman >/dev/null 2>&1; then
-    sudo pacman -Sy --noconfirm nmap tk
-fi
+Option 1: Download the App Directly (No Coding or Setup Needed)
 
-INSTALL_DIR="/opt/DeepPyMap"
-sudo mkdir -p "$INSTALL_DIR"
-sudo cp nmapScan2.py "$INSTALL_DIR/nmapScan2.py"
-sudo tee /usr/local/bin/deeppymap >/dev/null << "BIN"
-#!/usr/bin/env bash
-exec python3 /opt/DeepPyMap/nmapScan2.py "$@"
-BIN
-sudo chmod +x /usr/local/bin/deeppymap
-echo "[+] Installed! Run '\''sudo deeppymap'\'' from anywhere to launch."
-EOF
-chmod +x "$REPO_DIR/install.sh"
+If you just want to download and open the program right away:
 
-cat << "EOF" > "$REPO_DIR/.github/workflows/build-release.yml"
-name: Build & Publish Cross-Platform Releases
+Go to the Releases Page.
 
-on:
-  push:
-    tags:
-      - "v*"
-  workflow_dispatch:
+Download the file for your computer:
 
-permissions:
-  contents: write
+Windows: Download DeepPyMap-Windows-x64.exe, then right-click it and choose Run as Administrator.
 
-jobs:
-  build:
-    strategy:
-      matrix:
-        include:
-          - os: ubuntu-latest
-            artifact_name: DeepPyMap-Linux-x86_64
-            bin_name: DeepPyMap-Linux-x86_64
-          - os: windows-latest
-            artifact_name: DeepPyMap-Windows-x64.exe
-            bin_name: DeepPyMap-Windows-x64
-    runs-on: ${{ matrix.os }}
-    steps:
-      - uses: actions/checkout@v4
-      - name: Set up Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: "3.11"
-      - name: Install Linux Tk dependencies
-        if: runner.os == '\''Linux'\''
-        run: sudo apt-get update && sudo apt-get install -y python3-tk
-      - name: Install PyInstaller
-        run: pip install pyinstaller
-      - name: Build Standalone Executable
-        run: pyinstaller --onefile --windowed --name ${{ matrix.bin_name }} nmapScan2.py
-      - name: Upload Build Artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: ${{ matrix.artifact_name }}
-          path: dist/*
-      - name: Attach Executable to GitHub Release
-        if: startsWith(github.ref, '\''refs/tags/v'\'')
-        uses: softprops/action-gh-release@v2
-        with:
-          files: dist/*
-EOF
+Linux: Download DeepPyMap-Linux-x86_64, open your terminal where you saved it, and run:
 
-cat << "EOF" > "$REPO_DIR/README.md"
-# 🛡️ DeepPyMap — Multi-Layer Network Discovery & Security Auditing Workstation
+chmod +x DeepPyMap-Linux-x86_64
+sudo ./DeepPyMap-Linux-x86_64
 
-**DeepPyMap** (`nmapScan2.py`) is a standalone Python/Tkinter network reconnaissance, protocol analysis, and security auditing GUI built for security analysts, homelab engineers, and network administrators.
 
----
+Option 2: Easy Install on Kali Linux / Ubuntu / Debian
 
-## 📦 Download Pre-Built Binaries (No Python Required)
+If you are using Linux and want to install it from source:
 
-Download standalone executables directly from the **[Releases](https://github.com/ronito741/DeepPyMap/releases)** page:
-- **Linux (`DeepPyMap-Linux-x86_64`)**: `chmod +x DeepPyMap-Linux-x86_64 && sudo ./DeepPyMap-Linux-x86_64`
-- **Windows (`DeepPyMap-Windows-x64.exe`)**: Right-click → **Run as Administrator**
+Open your terminal and copy-paste these commands one line at a time:
 
----
-
-## 🚀 Quick Install from Source (Linux / Kali / Ubuntu)
-
-```bash
-git clone [https://github.com/ronito741/DeepPyMap.git](https://github.com/ronito741/DeepPyMap.git)
+git clone https://github.com/ronito741/DeepPyMap.git
 cd DeepPyMap
+chmod +x install.sh
 ./install.sh
+
+
+Launch the app anytime by typing:
+
 sudo deeppymap
+
+
+💡 Why does it ask for sudo or Administrator?
+
+DeepPyMap sends low-level network packets to find hidden devices and identify their operating systems. Your computer requires Administrator/sudo permission to allow these network checks.
+
+🧭 Quick 3-Step Beginner Walkthrough
+
+Open the App & Click 🔥 Deep Scan All:
+
+At the top of the window, click the red 🔥 Deep Scan All button. DeepPyMap will automatically detect your local network and start looking for connected devices.
+
+Explore Your Devices (4. 📡 LAN Discovery Tab):
+
+Watch as phones, laptops, routers, and smart devices appear in the list with their IP addresses, brands, and device types. Right-click any device to give it a nickname or mark it as Trusted.
+
+Check for Security Issues (3. 🌐 Global Findings Tab):
+
+Click over to the Global Findings tab to see if any device has weak settings or open ports that shouldn't be exposed. Double-click any warning to see more details and how to fix it.
+
+🗂️ What Each Tab Does
+
+Tab
+
+Name
+
+What It Shows You
+
+1
+
+🔌 Ports & Services
+
+Lists the "open doors" (ports) and programs running on a selected device.
+
+2
+
+🛡️ Host Findings
+
+Shows security warnings and fix tips for the single device you are looking at.
+
+3
+
+🌐 Global Findings
+
+Shows all security warnings across your entire network in one place.
+
+4
+
+📡 LAN Discovery
+
+Finds every device on your Wi-Fi/network, checks router port forwards, and shows offline history.
+
+5
+
+🗺️ Topology
+
+Draws a visual diagram of how your router and devices connect together.
+
+6
+
+📊 Baseline Diff
+
+Lets you save a "normal" snapshot of your network so you can spot new or suspicious changes later.
+
+⚖️ Responsible Use Note
+
+Please only use DeepPyMap on your own home network, lab, or networks where you have clear permission from the owner to run security checks.
+
